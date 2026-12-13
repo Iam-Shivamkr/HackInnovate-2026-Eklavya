@@ -1,17 +1,21 @@
 <?php
-// Update these values for your local MySQL setup.
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'queueflow');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('APP_DEBUG', true); // Set false on production.
+declare(strict_types=1);
+
+$host = '127.0.0.1';
+$db   = 'queueflow';
+$user = 'root';
+$pass = ''; // Set your MySQL password here.
+
+$dsn = "mysql:host={$host};dbname={$db};charset=utf8mb4";
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+];
+
 try {
-  $pdo = new PDO(
-    'mysql:host='.DB_HOST.';dbname='.DB_NAME.';charset=utf8mb4',
-    DB_USER, DB_PASS,
-    [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES=>false]
-  );
+    $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
-  http_response_code(500);
-  exit(APP_DEBUG ? 'Database connection failed: '.htmlspecialchars($e->getMessage()) : 'Application temporarily unavailable.');
+    http_response_code(500);
+    exit('Database connection failed. Check config/database.php and import the database SQL.');
 }

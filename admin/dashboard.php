@@ -1,4 +1,18 @@
 <?php
-session_start(); require_once __DIR__.'/../includes/functions.php'; require_role('admin'); require_once __DIR__.'/../config/database.php';
-$stats = ['users'=>(int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn(),'waiting'=>(int)$pdo->query("SELECT COUNT(*) FROM tokens WHERE status='waiting'")->fetchColumn(),'serving'=>(int)$pdo->query("SELECT COUNT(*) FROM tokens WHERE status='serving'")->fetchColumn(),'completed'=>(int)$pdo->query("SELECT COUNT(*) FROM tokens WHERE status='completed'")->fetchColumn()];
-?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard | QueueFlow</title><link rel="stylesheet" href="../assets/css/style.css"></head><body><header class="site-header"><a class="brand" href="../index.php"><span class="brand-mark">Q</span><span>Queue<span class="brand-accent">Flow</span></span></a><a href="../logout.php" class="text-link">Log out</a></header><main class="dashboard wrap"><span class="eyebrow">ADMIN CONTROL CENTER</span><h1>Dashboard</h1><div class="stat-grid"><?php foreach(['Registered users'=>'users','Waiting tokens'=>'waiting','Currently serving'=>'serving','Completed tokens'=>'completed'] as $label=>$key): ?><div class="panel stat-card"><small><?= $label ?></small><strong><?= $stats[$key] ?></strong></div><?php endforeach; ?></div><p class="muted">Admin dashboard starter. Staff, department, counter and report management will be added in the next development phase.</p></main></body></html>
+require_once __DIR__.'/../includes/bootstrap.php';$u=require_role('admin');$cid=(int)$u['company_id'];
+$q=$pdo->prepare("SELECT COUNT(*) FROM staff WHERE company_id=?");$q->execute([$cid]);$staffCount=(int)$q->fetchColumn();
+$q=$pdo->prepare("SELECT COUNT(*) FROM departments WHERE company_id=? AND status='active'");$q->execute([$cid]);$deptCount=(int)$q->fetchColumn();
+$q=$pdo->prepare("SELECT COUNT(*) FROM tokens WHERE company_id=? AND status IN ('pending','called','serving')");$q->execute([$cid]);$active=(int)$q->fetchColumn();
+page_header('Company Admin Dashboard');
+?>
+<div class="page-heading"><div><div class="eyebrow"><?=e($u['company_name'])?></div><h1>Company dashboard</h1><p class="muted">Manage your service operations.</p></div></div>
+<div class="grid three stats"><div class="card stat"><span>Active queue</span><strong><?=$active?></strong></div><div class="card stat"><span>Departments</span><strong><?=$deptCount?></strong></div><div class="card stat"><span>Staff members</span><strong><?=$staffCount?></strong></div></div>
+<div class="grid three">
+<a class="card link-card" href="/HackInnovate-Eklavya/admin/departments/index.php"><div class="icon">↗</div><h3>Departments</h3><p>Create and manage service departments.</p></a>
+<a class="card link-card" href="/HackInnovate-Eklavya/admin/counters/index.php"><div class="icon">▦</div><h3>Counters</h3><p>Configure counters for each department.</p></a>
+<a class="card link-card" href="/HackInnovate-Eklavya/admin/staff/index.php"><div class="icon">♙</div><h3>Staff accounts</h3><p>Create staff logins and assign counters.</p></a>
+<a class="card link-card" href="/HackInnovate-Eklavya/admin/reports.php"><div class="icon">▤</div><h3>Reports</h3><p>View today’s token and department statistics.</p></a>
+<a class="card link-card" href="/HackInnovate-Eklavya/admin/settings.php"><div class="icon">⚙</div><h3>Company settings</h3><p>Configure token prefix and service-time estimates.</p></a>
+<a class="card link-card" href="/HackInnovate-Eklavya/admin/queue.php"><div class="icon">☷</div><h3>Queue operations</h3><p>View, skip, cancel and reorder tokens.</p></a>
+</div>
+<?php page_footer(); ?>
