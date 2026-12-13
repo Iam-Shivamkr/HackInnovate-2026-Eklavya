@@ -41,8 +41,16 @@ page_header('Token Receipt', true);
   <p class="receipt-print-name">Customer: <?= e($t['customer_name']) ?> · Token: <?= e($t['token_number']) ?></p>
   <p class="tiny muted">Keep this receipt. Use your token number and mobile number to track your queue.</p>
 </div>
-<div class="actions no-print"><button class="btn primary" onclick="window.print()">Print / Save as PDF</button><a class="btn secondary" href="/HackInnovate-Eklavya/public/track.php">Track token</a><a class="btn secondary" href="/HackInnovate-Eklavya/">Home</a></div>
+<div class="actions no-print receipt-actions"><button class="btn primary" onclick="printReceipt()">Print / Save as PDF</button><a class="btn secondary" href="/HackInnovate-Eklavya/public/track.php">Track token</a><a class="btn secondary" href="/HackInnovate-Eklavya/">Home</a></div>
 <style>
+  .receipt-actions {
+    justify-content: center;
+  }
+
+  .receipt-actions .btn {
+    width: auto;
+  }
+
   .receipt-print-name {
     display: none
   }
@@ -77,6 +85,14 @@ page_header('Token Receipt', true);
       margin: 0 auto
     }
 
+    .receipt-data {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .receipt-data .span-2 {
+      grid-column: span 2;
+    }
+
     .receipt-print-name {
       display: block;
       text-align: center;
@@ -85,6 +101,19 @@ page_header('Token Receipt', true);
   }
 </style>
 <script>
+  const originalReceiptTitle = document.title;
+
+  function printReceipt() {
+    const tokenElement = document.getElementById("queueToken");
+    const token = tokenElement ? tokenElement.textContent.trim() : "receipt";
+    document.title = "QueueFlow-Token-" + token.replace(/[^A-Za-z0-9_-]/g, "_");
+    window.print();
+  }
+
+  window.addEventListener("afterprint", function() {
+    document.title = originalReceiptTitle;
+  });
+
   document.addEventListener("DOMContentLoaded", function() {
     const button = document.getElementById("copyTokenButton");
     if (!button) return;
