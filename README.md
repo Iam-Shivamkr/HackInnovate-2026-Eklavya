@@ -28,40 +28,7 @@ For a local XAMPP installation:
 
 If the project is deployed under a different folder or domain, update the absolute `/HackInnovate-Eklavya/` links in the PHP files or use a project-level base URL helper.
 
-## 3. Demo accounts
-
-The seeded demo password is:
-
-```text
-QueueFlow@123
-```
-
-| Role          | Email                       |
-| ------------- | --------------------------- |
-| Super Admin   | `superadmin@queueflow.test` |
-| Company Admin | `admin@demoservice.test`    |
-| Staff         | `staff1@demoservice.test`   |
-| Staff         | `staff2@demoservice.test`   |
-| Staff         | `staff3@demoservice.test`   |
-
-To reset every seeded demo account password from the terminal:
-
-```powershell
-cd C:\xampp\htdocs\HackInnovate-Eklavya
-php tools/reset_demo_password.php
-```
-
-To use another demo password:
-
-```powershell
-$env:QUEUEFLOW_DEMO_PASSWORD="YourStrongPassword"
-php tools/reset_demo_password.php
-Remove-Item Env:QUEUEFLOW_DEMO_PASSWORD
-```
-
-`reset_demo_password.php` is CLI-only and protected from web access.
-
-## 4. Main features
+## 3. Main features
 
 ### Super Admin
 
@@ -108,7 +75,7 @@ Remove-Item Env:QUEUEFLOW_DEMO_PASSWORD
 - Track queue position and estimated waiting time
 - View live status updates
 
-## 5. Contact form
+## 4. Contact form
 
 The contact form:
 
@@ -128,7 +95,7 @@ Example saved phone number:
 
 Existing contact records remain visible in the Super Admin Contact Messages section without migration or data deletion.
 
-## 6. Responsive and mobile behaviour
+## 5. Responsive and mobile behaviour
 
 The shared stylesheet includes responsive layouts for:
 
@@ -148,7 +115,7 @@ Authenticated mobile navigation supports:
 - Escape key close
 - Logout confirmation modal
 
-## 7. Queue behavior
+## 6. Queue behavior
 
 - Active workload includes `pending`, `called` and `serving` tokens.
 - Counter assignment chooses the active counter with the lowest workload.
@@ -157,6 +124,27 @@ Authenticated mobile navigation supports:
 - Department locking prevents duplicate sequence numbers during simultaneous registrations.
 - Token generation format is `<prefix>-<company-id>-<YYMMDD>-<sequence>`.
 - The receipt copy button copies only the generated token number.
+
+## 7. Animation system
+
+The shared animation system adds page entrance reveals, count-up statistics, button/card feedback, input focus states, animated queue status changes and receipt entrance effects without changing PHP form submissions or queue APIs.
+
+Animation assets:
+
+```text
+assets/
+├── css/
+│   ├── animations.css
+│   └── three-effects.css
+└── js/
+    ├── animation-manager.js
+    ├── micro-interactions.js
+    ├── three-background.js
+    ├── three-background-scenes.js
+    └── three-queue.js
+```
+
+Three.js is dynamically loaded from a pinned CDN release only on pages that contain a marked 3D host: the homepage queue illustration and authenticated dashboard background. If WebGL, the CDN or browser support is unavailable, the existing HTML/CSS UI remains visible. Three.js is not downloaded on other public pages. The animation manager pauses scenes when they are off-screen or the tab is hidden, caps pixel ratio/frame rate on smaller screens, disposes scene resources on page exit and disables motion for `prefers-reduced-motion`.
 
 ## 8. Database migrations
 
@@ -178,57 +166,30 @@ It preserves existing user and contact records.
 
 ## 9. Security
 
-- PDO prepared statements
-- Password hashing with `password_hash()`
-- Password verification with `password_verify()`
-- Session ID regeneration after login
-- HttpOnly and SameSite session cookies
-- CSRF protection on state-changing forms
-- Super Admin, Company Admin and Staff route protection
-- Company-scoped operational queries
-- Active company and account status checks
-- Uploaded profile photo type and size validation
-- Backend contact phone, email and message validation
-- Basic security response headers
-- Apache directory-listing protection
-- Config, database, includes and tools access restrictions
+### Authentication and access
 
-## 10. Project structure
+- Passwords are stored with `password_hash()` and checked with `password_verify()`.
+- Session IDs are regenerated after login; session cookies use HttpOnly and SameSite settings.
+- Super Admin, Company Admin and Staff routes check the user's role and account status.
+- Operational queries are scoped to the user's company, and inactive companies are rejected.
 
-```text
-HackInnovate-Eklavya/
-├── admin/
-├── api/
-├── assets/
-│   ├── css/
-│   ├── favicon.svg
-│   └── uploads/
-├── config/
-├── database/
-├── includes/
-├── public/
-├── staff/
-├── superadmin/
-└── tools/
-```
+### Request and data protection
 
-## 11. Production notes
+- PDO prepared statements are used for database queries.
+- State-changing forms use CSRF protection.
+- Uploaded profile photos are checked for allowed type and size.
+- Contact phone numbers, email addresses and messages are validated on the server.
 
-Before public deployment:
+### Deployment protections
 
-- Enable HTTPS
-- Replace demo credentials
-- Use secure database credentials
-- Configure backups
-- Add rate limiting
-- Configure logging and monitoring
-- Configure email or WhatsApp providers if required
-- Test queue concurrency under real load
-- Remove or protect demo reset scripts
+- Basic security response headers are configured.
+- Apache directory listing is disabled, and access to configuration, database, includes and tools paths is restricted.
 
-The PDF receipt uses the browser Print or Save as PDF feature. No server-side PDF file is generated.
+For production, also enable HTTPS, replace development credentials, secure database access, configure backups and monitoring, and test queue concurrency under expected load. Add rate limiting and configure notification providers as required.
 
-## 12. WhatsApp notification configuration
+The PDF receipt uses the browser Print or Save as PDF feature; no server-side PDF file is generated.
+
+## 10. WhatsApp notification configuration
 
 Creating a company can record a WhatsApp notification for `+91 8239727105`. Live delivery requires:
 

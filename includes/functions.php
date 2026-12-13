@@ -64,7 +64,7 @@ function log_event(PDO $pdo, int $companyId, int $tokenId, string $actorType, ?i
 function page_header(string $title, bool $public = false): void
 {
     $user = $public ? null : current_user();
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172b3d"><title>' . e($title) . ' | QueueFlow</title><link rel="icon" href="/HackInnovate-Eklavya/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/HackInnovate-Eklavya/assets/favicon.svg"><link rel="stylesheet" href="/HackInnovate-Eklavya/assets/css/style.css"></head><body>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172b3d"><title>' . e($title) . ' | QueueFlow</title><link rel="icon" href="/HackInnovate-Eklavya/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/HackInnovate-Eklavya/assets/favicon.svg"><link rel="stylesheet" href="/HackInnovate-Eklavya/assets/css/style.css"><link rel="stylesheet" href="/HackInnovate-Eklavya/assets/css/animations.css"><link rel="stylesheet" href="/HackInnovate-Eklavya/assets/css/three-effects.css"><script type="module" src="/HackInnovate-Eklavya/assets/js/animation-manager.js"></script></head><body>';
     if ($user) {
         $role = $user['role'];
         $nav = [];
@@ -90,7 +90,7 @@ function page_header(string $title, bool $public = false): void
             ['My workspace', '/HackInnovate-Eklavya/staff/dashboard.php', 'monitor'],
             ['My profile', '/HackInnovate-Eklavya/staff/profile.php', 'user-round']
         ];
-        echo '<div class="app-shell"><aside class="sidebar" id="appSidebar" aria-label="Workspace navigation"><div class="sidebar-head"><a class="brand" href="/HackInnovate-Eklavya/"><span class="brand-mark">Q</span><span>QueueFlow<small class="brand-sub">QUEUE MANAGEMENT</small></span></a><button class="sidebar-close" type="button" onclick="closeSidebar()" aria-label="Close navigation">×</button></div><div class="sidebar-label">WORKSPACE</div><nav class="side-nav">';
+        echo '<div class="app-shell" data-three-background><aside class="sidebar" id="appSidebar" aria-label="Workspace navigation"><div class="sidebar-head"><a class="brand" href="/HackInnovate-Eklavya/"><span class="brand-mark">Q</span><span>QueueFlow<small class="brand-sub">QUEUE MANAGEMENT</small></span></a><button class="sidebar-close" type="button" onclick="closeSidebar()" aria-label="Close navigation">×</button></div><div class="sidebar-label">WORKSPACE</div><nav class="side-nav">';
         $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
         foreach ($nav as $item) {
             $active = ($currentPath === $item[1]) ? ' active' : '';

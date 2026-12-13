@@ -5,11 +5,19 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $number = trim($_POST['token_number'] ?? '');
-    $mobile = trim($_POST['mobile'] ?? '');
-    $s = $pdo->prepare("SELECT t.*,c.company_name,d.department_name,co.counter_name,cs.average_service_minutes FROM tokens t JOIN companies c ON c.id=t.company_id JOIN departments d ON d.id=t.department_id LEFT JOIN counters co ON co.id=t.counter_id JOIN company_settings cs ON cs.company_id=t.company_id WHERE t.token_number=? AND t.customer_mobile=? AND c.deleted_at IS NULL ORDER BY t.id DESC LIMIT 1");
-    $s->execute([$number, $mobile]);
-    $t = $s->fetch();
-    if (!$t) $error = 'We could not find this token. Please check the token number and mobile number.';
+    $mobile = preg_replace('/[\s()-]/', '', trim($_POST['mobile'] ?? ''));
+    if (preg_match('/^[6-9][0-9]{9}$/', $mobile)) {
+        $mobile = '+91' . $mobile;
+    } elseif (!preg_match('/^\+91[6-9][0-9]{9}$/', $mobile)) {
+        $error = 'Enter a valid 10-digit Indian mobile number.';
+    }
+
+    if (!$error) {
+        $s = $pdo->prepare("SELECT t.*,c.company_name,d.department_name,co.counter_name,cs.average_service_minutes FROM tokens t JOIN companies c ON c.id=t.company_id JOIN departments d ON d.id=t.department_id LEFT JOIN counters co ON co.id=t.counter_id JOIN company_settings cs ON cs.company_id=t.company_id WHERE t.token_number=? AND t.customer_mobile=? AND c.deleted_at IS NULL ORDER BY t.id DESC LIMIT 1");
+        $s->execute([$number, $mobile]);
+        $t = $s->fetch();
+        if (!$t) $error = 'We could not find this token. Please check the token number and mobile number.';
+    }
 }
 page_header('Track Your Token', true);
 ?>
@@ -20,8 +28,8 @@ page_header('Track Your Token', true);
 </div>
 <div class="track-layout">
     <form class="card auth-card track-form" method="post">
-        <h2>Find your queue</h2><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?><label>Token number<input name="token_number" required placeholder="QF-1-261213-0001" value="<?= e($_POST['token_number'] ?? '') ?>"></label><label>Mobile number<input name="mobile" required placeholder="+919876543210" value="<?= e($_POST['mobile'] ?? '') ?>"></label><button class="btn primary full">Track token →</button>
-        <p class="tiny muted">Your mobile number is used only to locate your token.</p>
+        <h2>Find your queue</h2><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?><label>Token number<input name="token_number" required placeholder="QF-1-261213-0001" value="<?= e($_POST['token_number'] ?? '') ?>"></label><label>Mobile number<div class="phone-field"><span>+91</span><input name="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" value="<?= e(substr(preg_replace('/\D+/', '', $_POST['mobile'] ?? ''), -10)) ?>"></div></label><button class="btn primary full">Track token →</button>
+        <p class="tiny muted">Enter the same 10-digit number you used when registering.</p>
     </form>
     <?php if ($t):
         $p = $pdo->prepare("SELECT COUNT(*)+1 FROM tokens x WHERE x.company_id=? AND x.department_id=? AND x.counter_id <=> ? AND x.status IN ('pending','called') AND (x.queue_priority<? OR (x.queue_priority=? AND x.queue_sequence<?))");

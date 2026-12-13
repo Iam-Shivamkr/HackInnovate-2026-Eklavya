@@ -10,7 +10,7 @@ page_header('Smart Digital Queue Management', true);
     <div class="actions"><a class="btn primary" href="/HackInnovate-Eklavya/public/register.php">Get your token <span>→</span></a><a class="btn hero-outline" href="/HackInnovate-Eklavya/public/track.php">Track your token</a></div>
     <div class="hero-proof"><span>✓ No customer login</span><span>✓ Automatic counter assignment</span><span>✓ Printable token receipt</span></div>
   </div>
-  <div class="hero-visual">
+  <div class="hero-visual" data-three-queue>
     <div class="visual-glow"></div>
     <div class="mock-window">
       <div class="mock-top"><i></i><i></i><i></i><span>QueueFlow · Live queue</span></div>
