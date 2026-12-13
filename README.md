@@ -36,13 +36,13 @@ The seeded demo password is:
 QueueFlow@123
 ```
 
-| Role | Email |
-|---|---|
-| Super Admin | `superadmin@queueflow.test` |
-| Company Admin | `admin@demoservice.test` |
-| Staff | `staff1@demoservice.test` |
-| Staff | `staff2@demoservice.test` |
-| Staff | `staff3@demoservice.test` |
+| Role          | Email                       |
+| ------------- | --------------------------- |
+| Super Admin   | `superadmin@queueflow.test` |
+| Company Admin | `admin@demoservice.test`    |
+| Staff         | `staff1@demoservice.test`   |
+| Staff         | `staff2@demoservice.test`   |
+| Staff         | `staff3@demoservice.test`   |
 
 To reset every seeded demo account password from the terminal:
 

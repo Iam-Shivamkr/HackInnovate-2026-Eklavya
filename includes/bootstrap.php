@@ -1,9 +1,10 @@
 <?php
+
 declare(strict_types=1);
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    ini_set('session.use_strict_mode','1');
-    ini_set('session.cookie_httponly','1');
-    ini_set('session.cookie_samesite','Lax');
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Lax');
     session_name('QUEUEFLOWSESSID');
     session_start();
 }
