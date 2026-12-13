@@ -1,129 +1,238 @@
 # QueueFlow – Multi-Company Digital Queue Management
 
-QueueFlow is a multi-tenant queue management web application built with **Core PHP, MySQL, HTML5, CSS3 and Vanilla JavaScript**.
+QueueFlow is a multi-tenant digital queue management system built with Core PHP, MySQL, HTML5, CSS3 and JavaScript.
 
 ## 1. Requirements
+
 - PHP 8.1 or newer
-- MySQL 8.0+
-- Apache (XAMPP / WAMP / LAMP)
-- PHP extensions: PDO and PDO MySQL
+- MySQL 8.0 or newer
+- Apache through XAMPP, WAMP or LAMP
+- PDO and PDO MySQL PHP extensions
 
-## 2. Install on XAMPP
-1. Extract the `QueueFlow` folder into `C:\xampp\htdocs\`.
-2. Start Apache and MySQL from XAMPP.
-3. Open `http://localhost/phpmyadmin/`.
-4. For a fresh install, import `database/queueflow_database.sql` (includes demo records). If upgrading the previously delivered QueueFlow build, import `database/upgrade_v2.sql` instead of re-importing the full seed.
-5. Open `config/database.php` and set your MySQL username/password.
-6. Visit `http://localhost/QueueFlow/`.
+## 2. XAMPP installation
 
-The app currently uses `/QueueFlow` as its local base path. If you rename the folder or deploy under another path, update the `/QueueFlow` links.
+The current project folder is:
+
+```text
+C:\xampp\htdocs\HackInnovate-Eklavya
+```
+
+For a local XAMPP installation:
+
+1. Start Apache and MySQL.
+2. Open `http://localhost/phpmyadmin/`.
+3. For a fresh database, import `database/queueflow_database.sql`.
+4. For an existing older database, import `database/upgrade_v2.sql` and then `database/upgrade_superadmin_contacts.sql` if the Super Admin profile fields are not already present.
+5. Verify database settings in `config/database.php`.
+6. Open `http://localhost/HackInnovate-Eklavya/`.
+
+If the project is deployed under a different folder or domain, update the absolute `/HackInnovate-Eklavya/` links in the PHP files or use a project-level base URL helper.
 
 ## 3. Demo accounts
-- Super Admin: `superadmin@queueflow.test`
-- Company Admin: `admin@demoservice.test`
-- Staff: `staff1@demoservice.test`
-- Additional staff: `staff2@demoservice.test`, `staff3@demoservice.test`
 
-The SQL seed uses the verified demo password `QueueFlow@123`. All seeded Super Admin, Company Admin and Staff accounts use this password.
+The seeded demo password is:
 
-For convenient local testing, run this one-time CLI helper after importing the SQL:
+```text
+QueueFlow@123
+```
 
-```bash
+| Role | Email |
+|---|---|
+| Super Admin | `superadmin@queueflow.test` |
+| Company Admin | `admin@demoservice.test` |
+| Staff | `staff1@demoservice.test` |
+| Staff | `staff2@demoservice.test` |
+| Staff | `staff3@demoservice.test` |
+
+To reset every seeded demo account password from the terminal:
+
+```powershell
+cd C:\xampp\htdocs\HackInnovate-Eklavya
 php tools/reset_demo_password.php
 ```
 
-It sets the demo account password to `QueueFlow@123`. To choose another password:
+To use another demo password:
 
-```bash
-QUEUEFLOW_DEMO_PASSWORD="YourStrongPassword" php tools/reset_demo_password.php
+```powershell
+$env:QUEUEFLOW_DEMO_PASSWORD="YourStrongPassword"
+php tools/reset_demo_password.php
+Remove-Item Env:QUEUEFLOW_DEMO_PASSWORD
 ```
 
-Run this helper from the QueueFlow project folder. It is CLI-only and is denied by `.htaccess` over the web. Change demo credentials before deployment.
+`reset_demo_password.php` is CLI-only and protected from web access.
 
-## 4. Roles and workflows
+## 4. Main features
 
 ### Super Admin
-- Login
-- Create companies and their first Company Admin account
-- View platform totals and all registered companies
-- Edit company and primary-admin details
-- Activate, deactivate or suspend a company
-- Soft-delete companies into the archive, restore them, or permanently delete archived records
+
+- Platform dashboard and live company totals
+- Create, edit, activate, suspend, soft-delete, restore and permanently purge companies
+- Manage primary Company Admin accounts
+- Edit the Super Admin profile
+- Set profile photo, full name, username, email and phone number
+- Change the Super Admin password securely
+- View and manage website contact messages
+- Search messages and filter by status
+- Mark messages as Read or Replied
+- View complete message details
+- Delete messages with confirmation
+- Logout confirmation modal
 
 ### Company Admin
-- Company-scoped dashboard and statistics
-- Create and activate/deactivate departments
-- Create, activate/deactivate/close service counters
-- Create staff accounts and assign each staff member to a department and counter
-- View queue operations
-- Skip or cancel eligible tokens
-- Reorder pending tokens within the same counter
-- View daily reports
-- Configure token prefix, public registration and average service time
+
+- Company dashboard and daily statistics
+- Manage departments and counters
+- Create and manage staff accounts
+- Assign staff to departments and counters
+- Reorder and update queue entries
+- View reports
+- Configure token prefix, average service time and public registration
 
 ### Staff
-- Login to their own company workspace
-- Work only on their assigned counter
+
+- Counter-specific workspace
+- View active tokens
 - Call the next pending token
-- Start serving, complete, skip or mark no-show
-- Cannot call another token while an existing token is called or being served
+- Start service
+- Complete, skip or mark no-show
+- Prevent calling another token while a customer is active
 
 ### Public customer
-- No account or login required
+
+- Register without creating an account
 - Select an active company and department
-- Register name, mobile and optional email
-- Get an automatically assigned active counter
-- Receive a printable token receipt (browser Print → Save as PDF)
-- Track token using token number and mobile number
-- See queue position and estimated waiting time refreshed every 10 seconds
+- Enter customer details and a 10-digit Indian mobile number
+- Receive an automatically assigned counter
+- Generate a printable receipt
+- Copy only the generated token number
+- Track queue position and estimated waiting time
+- View live status updates
 
-## 5. Queue behavior
-- Counter assignment selects the active counter with the lowest active workload; last-assigned time breaks ties.
-- Active workload counts `pending`, `called` and `serving` tokens.
-- Queue position is calculated from active waiting tokens (`pending` and `called`) on the same counter.
-- Skipped, cancelled, no-show and completed tokens do not occupy a waiting position.
-- Company Admin can move pending tokens up/down within their assigned counter queue.
-- Customer registration stores an optional service message and validates exactly 10 Indian mobile digits, then stores the number with the `+91` prefix.
-- Company records can be edited, activated/deactivated or suspended. Soft delete archives records without removing related data; permanent deletion is available only from the archived companies screen.
-- Contact form submissions are stored in `contact_messages`.
-- Queue changes are stored in the token event history.
-- Token generation locks the department row while allocating a sequence to avoid duplicate sequence assignment for simultaneous registrations.
+## 5. Contact form
 
-## 6. Security included
-- PDO prepared statements
-- `password_hash()` and `password_verify()`
-- Session ID regeneration after login
-- HttpOnly and SameSite session cookies
-- CSRF tokens on state-changing forms
-- Role checks on protected pages
-- Company-scoped data access in operational queries
-- Re-checks company/account status on each protected request
-- Basic security response headers
-- No directory listing; config, database, includes and tools folders are denied by Apache `.htaccess`
+The contact form:
 
-## 7. Included folders
+- Saves submissions in the existing `contact_messages` table
+- Keeps `+91` as a fixed country code
+- Accepts exactly 10 numeric digits after `+91`
+- Removes invalid characters in the browser
+- Rejects invalid phone numbers on the server
+- Saves the phone number with the `+91` prefix
+- Allows an empty phone number
+
+Example saved phone number:
+
 ```text
-QueueFlow/
-├── admin/             Company Admin panel
-├── api/               JSON endpoints
-├── assets/             CSS and JavaScript
-├── config/             Database configuration
-├── database/           SQL schema and demo data
-├── includes/           Shared helpers and bootstrap
-├── public/             Customer token registration and tracking
-├── staff/              Staff panel
-├── superadmin/         Platform owner panel
-└── tools/              CLI-only demo password reset
++919876543210
 ```
 
-## 8. Important deployment note
-This is a complete local development build, not a security-certified production deployment. Before public hosting, configure HTTPS, secure database credentials, backups, rate limiting, audit monitoring, email/WhatsApp provider credentials, and test concurrency under real load. PDF receipt uses the browser's native Print/Save as PDF flow; a server-side PDF file is not generated automatically.
+Existing contact records remain visible in the Super Admin Contact Messages section without migration or data deletion.
 
-## 9. Company registration WhatsApp notification
-When Super Admin creates a company, QueueFlow records a notification for `+91 8239727105`. Live WhatsApp delivery is optional and requires Meta WhatsApp Cloud API setup:
+## 6. Responsive and mobile behaviour
+
+The shared stylesheet includes responsive layouts for:
+
+- Desktop and laptop screens
+- Tablets
+- Mobile phones
+- Public registration and tracking pages
+- Super Admin, Company Admin and Staff panels
+- Tables, forms, cards and navigation
+
+Authenticated mobile navigation supports:
+
+- Menu open button
+- Sidebar close button
+- Outside backdrop tap
+- Navigation-link auto-close
+- Escape key close
+- Logout confirmation modal
+
+## 7. Queue behavior
+
+- Active workload includes `pending`, `called` and `serving` tokens.
+- Counter assignment chooses the active counter with the lowest workload.
+- Queue position includes pending and called customers.
+- Completed, skipped, cancelled and no-show tokens do not occupy active queue positions.
+- Department locking prevents duplicate sequence numbers during simultaneous registrations.
+- Token generation format is `<prefix>-<company-id>-<YYMMDD>-<sequence>`.
+- The receipt copy button copies only the generated token number.
+
+## 8. Database migrations
+
+The existing `contact_messages` table is reused.
+
+For Super Admin profile fields, run:
+
+```text
+database/upgrade_superadmin_contacts.sql
+```
+
+This migration adds:
+
+- `super_admins.username`
+- `super_admins.mobile`
+- `super_admins.avatar_path`
+
+It preserves existing user and contact records.
+
+## 9. Security
+
+- PDO prepared statements
+- Password hashing with `password_hash()`
+- Password verification with `password_verify()`
+- Session ID regeneration after login
+- HttpOnly and SameSite session cookies
+- CSRF protection on state-changing forms
+- Super Admin, Company Admin and Staff route protection
+- Company-scoped operational queries
+- Active company and account status checks
+- Uploaded profile photo type and size validation
+- Backend contact phone, email and message validation
+- Basic security response headers
+- Apache directory-listing protection
+- Config, database, includes and tools access restrictions
+
+## 10. Project structure
+
+```text
+HackInnovate-Eklavya/
+├── admin/
+├── api/
+├── assets/
+│   ├── css/
+│   ├── favicon.svg
+│   └── uploads/
+├── config/
+├── database/
+├── includes/
+├── public/
+├── staff/
+├── superadmin/
+└── tools/
+```
+
+## 11. Production notes
+
+Before public deployment:
+
+- Enable HTTPS
+- Replace demo credentials
+- Use secure database credentials
+- Configure backups
+- Add rate limiting
+- Configure logging and monitoring
+- Configure email or WhatsApp providers if required
+- Test queue concurrency under real load
+- Remove or protect demo reset scripts
+
+The PDF receipt uses the browser Print or Save as PDF feature. No server-side PDF file is generated.
+
+## 12. WhatsApp notification configuration
+
+Creating a company can record a WhatsApp notification for `+91 8239727105`. Live delivery requires:
+
 - `QUEUEFLOW_WA_ACCESS_TOKEN`
 - `QUEUEFLOW_WA_PHONE_NUMBER_ID`
 - `QUEUEFLOW_WA_TEMPLATE_NAME` (default: `queueflow_company_registered`)
 - `QUEUEFLOW_WA_TEMPLATE_LANGUAGE` (default: `en_US`)
-
-Create and approve a WhatsApp message template with three body parameters, in this order: company name, company code and Company Admin email. Configure these environment variables in the PHP/Apache environment. Without credentials the event is logged as skipped; no message is falsely reported as sent.
